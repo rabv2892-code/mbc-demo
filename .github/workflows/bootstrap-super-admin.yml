@@ -1,0 +1,117 @@
+name: Bootstrap Super Admin
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mbc-bootstrap-super-admin
+  cancel-in-progress: false
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash --noprofile --norc -euo pipefail {0}
+    env:
+      MBC_ENV: demo
+      SEED_FIXTURE_DATA: "false"
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate
+
+      - name: Vérifier la cible avant le seed
+        run: |
+          cat > "$RUNNER_TEMP/mbc-preflight.mts" << 'END'
+          import { PrismaClient } from "@prisma/client";
+          import { assertSeedEmail, assertUserPassword } from "./src/lib/env.ts";
+
+          function fail(message: string): never {
+            console.error(message);
+            process.exit(1);
+          }
+
+          const databaseUrl = process.env.DATABASE_URL ?? "";
+          const email = process.env.ADMIN_EMAIL ?? "";
+          const password = process.env.ADMIN_PASSWORD ?? "";
+
+          if (!databaseUrl || !email.trim() || !password) {
+            fail("Un secret requis est absent.");
+          }
+          if (process.env.MBC_ENV !== "demo") fail("MBC_ENV doit valoir demo.");
+          if (process.env.SEED_FIXTURE_DATA !== "false") {
+            fail("SEED_FIXTURE_DATA doit valoir false.");
+          }
+
+          let parsed: URL;
+          try {
+            parsed = new URL(databaseUrl);
+          } catch {
+            fail("DATABASE_URL est illisible.");
+          }
+
+          const host = parsed.hostname;
+          const database = parsed.pathname.replace(/^\//, "");
+          if (parsed.protocol !== "postgresql:" && parsed.protocol !== "postgres:") {
+            fail("Protocole de base refusé.");
+          }
+          if (!host.endsWith(".neon.tech")) fail("La base n'est pas Neon.");
+          if (host.includes("pooler")) fail("La connexion pooler est refusée.");
+          if (host !== "ep-round-cherry-b4ycuki0.c-6.us-east-2.aws.neon.tech") {
+            fail("La base ne correspond pas à la production MBC.");
+          }
+          if (database !== "neondb") fail("La base attendue est neondb.");
+          if (parsed.searchParams.get("sslmode") !== "require") {
+            fail("sslmode=require est obligatoire.");
+          }
+          if (
+            databaseUrl.includes("mbc_dev_password") ||
+            host === "localhost" ||
+            host === "127.0.0.1"
+          ) {
+            fail("Base locale refusée.");
+          }
+
+          try {
+            assertSeedEmail(email);
+            assertUserPassword(password, email);
+          } catch (error) {
+            const message = error instanceof Error ? error.message : "Secret administrateur refusé.";
+            if (/postgresql:\/\/|password=/i.test(message)) fail("Secret administrateur refusé.");
+            fail(message);
+          }
+
+          const db = new PrismaClient();
+          try {
+            const users = await db.user.count();
+            const admins = await db.user.count({ where: { role: "SUPER_ADMIN" } });
+            console.log(`users=${users}`);
+            console.log(`super_admins=${admins}`);
+            if (users !== 0 || admins !== 0) {
+              fail("Un utilisateur existe déjà. Seed non lancé.");
+            }
+          } finally {
+            await db.$disconnect();
+          }
+
+          console.log("preflight=ok");
+          END
+          npx tsx "$RUNNER_TEMP/mbc-preflight.mts"
+
+      - name: Créer le Super Admin
+        run: npm run db:seed
