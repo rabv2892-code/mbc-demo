@@ -18,6 +18,10 @@ body {
   font-feature-settings: "ss01" on, "cv11" on;
 }
 
+main .grid > * {
+  min-width: 0;
+}
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   opacity: 1;

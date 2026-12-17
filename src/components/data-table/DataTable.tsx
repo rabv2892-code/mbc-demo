@@ -69,17 +69,17 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="min-w-0 space-y-3">
       <div className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <div className="min-w-48 flex-1">
+        <div className="w-full min-w-0 sm:min-w-48 sm:flex-1">
           <p className="mb-1 text-[11px] font-semibold uppercase text-slate-500">Recherche</p>
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filtrer le tableau…" />
         </div>
-        <div>
+        <div className="w-[calc(50%-0.25rem)] sm:w-auto">
           <p className="mb-1 text-[11px] font-semibold uppercase text-slate-500">Du</p>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
-        <div>
+        <div className="w-[calc(50%-0.25rem)] sm:w-auto">
           <p className="mb-1 text-[11px] font-semibold uppercase text-slate-500">Au</p>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>

@@ -41,7 +41,7 @@ export default function DashboardPage() {
     return (
       <div>
         <PageHeader title="Tableau de bord" subtitle="Vos livraisons du jour" />
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <StatCard label="Livraisons aujourd'hui" value={String(data.rider.todayCount)} tone="transport" />
           <StatCard label="Chiffre d'affaires" value={formatGnf(data.rider.todayRevenue)} tone="success" />
         </div>
@@ -56,7 +56,7 @@ export default function DashboardPage() {
       {data.cafe ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-cafe">Café</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
             <StatCard label="Ventes du jour" value={String(data.cafe.todaySales)} tone="cafe" />
             <StatCard label="Tasses" value={String(data.cafe.cups)} tone="cafe" />
             <StatCard label="Chiffre d'affaires" value={formatGnf(data.cafe.revenue)} tone="cafe" />
@@ -70,7 +70,7 @@ export default function DashboardPage() {
       {data.water ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-eau">Eau</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
             <StatCard label="Stock actuel" value={String(data.water.stock)} tone="eau" />
             <StatCard label="Total acheté" value={String(data.water.purchased)} tone="eau" />
             <StatCard label="Offerte" value={String(data.water.offered)} tone="eau" />
@@ -83,7 +83,7 @@ export default function DashboardPage() {
       {data.cigarettes ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Cigarettes</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <StatCard label="Pièces vendues aujourd'hui" value={String(data.cigarettes.todaySold)} />
             <StatCard label="CA cigarettes" value={formatGnf(data.cigarettes.revenue)} />
           </div>
@@ -93,7 +93,7 @@ export default function DashboardPage() {
       {data.juice ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Jus</h2>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <StatCard label="Pièces vendues aujourd'hui" value={String(data.juice.todaySold)} />
             <StatCard label="CA jus" value={formatGnf(data.juice.revenue)} />
           </div>
@@ -103,7 +103,7 @@ export default function DashboardPage() {
       {data.lipton ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-lipton">Lipton</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <StatCard label="Stock actuel" value={String(data.lipton.stock)} tone="lipton" />
             <StatCard label="Total acheté" value={String(data.lipton.purchased)} tone="lipton" />
             <StatCard label="Vendues aujourd'hui" value={String(data.lipton.todaySold)} tone="lipton" />
@@ -115,7 +115,7 @@ export default function DashboardPage() {
       {data.transport ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-transport">Transport</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
             <StatCard label="Livraisons du jour" value={String(data.transport.todayCount)} tone="transport" />
             <StatCard label="CA transport" value={formatGnf(data.transport.revenue)} tone="transport" />
             <StatCard label="Amortissement jour" value={formatGnf(data.transport.amortization)} tone="transport" />
@@ -139,7 +139,7 @@ export default function DashboardPage() {
       {data.global ? (
         <section>
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500">Global</h2>
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
             <StatCard label="CA Café" value={formatGnf(data.global.cafe)} tone="cafe" />
             <StatCard label="CA Eau" value={formatGnf(data.global.water)} tone="eau" />
             <StatCard label="CA Lipton" value={formatGnf(data.global.lipton ?? "0")} tone="lipton" />

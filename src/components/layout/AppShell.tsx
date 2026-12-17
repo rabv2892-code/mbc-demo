@@ -26,6 +26,8 @@ import {
   Warehouse,
   Wrench,
   LogOut,
+  Menu,
+  X,
 } from "lucide-react";
 import { navItemsForRole, ROLE_LABELS, type Role } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
@@ -67,11 +69,30 @@ export function AppShell({ user, children }: Props) {
   const router = useRouter();
   const items = navItemsForRole(user.role);
   const [now, setNow] = useState(new Date());
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(t);
   }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   async function logout() {
     await fetch("/api/v1/auth/logout", { method: "POST" });
@@ -80,11 +101,34 @@ export function AppShell({ user, children }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-[#f3f5f8]">
-      <aside className="fixed inset-y-0 left-0 z-20 flex w-64 flex-col bg-brand-900 text-slate-200">
-        <div className="border-b border-white/10 px-5 py-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">MBC</p>
-          <h1 className="mt-1 font-display text-lg font-semibold text-white">Marouane Business Center</h1>
+    <div className="min-h-screen overflow-x-hidden bg-[#f3f5f8]">
+      {menuOpen ? (
+        <button
+          type="button"
+          className="fixed inset-0 z-30 bg-slate-950/50 lg:hidden"
+          aria-label="Fermer le menu"
+          onClick={() => setMenuOpen(false)}
+        />
+      ) : null}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-40 flex w-[min(18rem,88vw)] flex-col bg-brand-900 text-slate-200 transition-transform duration-200 lg:w-64 lg:translate-x-0",
+          menuOpen ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        <div className="flex items-start justify-between gap-3 border-b border-white/10 px-5 py-5">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">MBC</p>
+            <h1 className="mt-1 font-display text-lg font-semibold leading-tight text-white">Marouane Business Center</h1>
+          </div>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10 hover:text-white lg:hidden"
+            aria-label="Fermer le menu"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X className="h-5 w-5" />
+          </button>
         </div>
         <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
           {items.map((item) => {
@@ -94,8 +138,9 @@ export function AppShell({ user, children }: Props) {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setMenuOpen(false)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
+                  "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm transition",
                   active ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
                 )}
               >
@@ -114,12 +159,24 @@ export function AppShell({ user, children }: Props) {
           </button>
         </div>
       </aside>
-      <div className="pl-64">
-        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-200 bg-white/90 px-8 py-3 backdrop-blur">
-          <p className="text-sm text-slate-500">Logiciel de gestion — Café, Eau, Transport</p>
-          <p className="text-sm font-medium text-slate-700">{formatDateTime(now)}</p>
+      <div className="w-full min-w-0 lg:pl-64">
+        <header className="sticky top-0 z-20 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:px-8">
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-800 lg:hidden"
+            aria-label="Ouvrir le menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <p className="min-w-0 flex-1 truncate text-sm text-slate-600">
+            <span className="font-medium text-slate-800 lg:hidden">MBC</span>
+            <span className="hidden lg:inline">Logiciel de gestion — Café, Eau, Transport</span>
+          </p>
+          <p className="shrink-0 text-xs font-medium text-slate-700 sm:text-sm">{formatDateTime(now)}</p>
         </header>
-        <main className="p-8">{children}</main>
+        <main className="p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>
   );

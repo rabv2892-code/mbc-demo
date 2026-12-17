@@ -152,9 +152,9 @@ export default function CoffeeSalesPage() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex justify-between">
+    <div className="flex items-baseline justify-between gap-3">
       <span className="text-slate-500">{label}</span>
-      <span className="font-medium text-slate-900">{value}</span>
+      <span className="text-right font-medium text-slate-900">{value}</span>
     </div>
   );
 }

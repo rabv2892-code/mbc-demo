@@ -24,11 +24,11 @@ export function StatCard({
     success: "bg-emerald-600",
   }[tone];
   return (
-    <Card className="overflow-hidden p-4">
+    <Card className="overflow-hidden p-3.5 sm:p-4">
       <div className={cn("mb-3 h-1 w-10 rounded-full", bar)} />
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
+      <p className="text-[11px] font-semibold uppercase leading-snug tracking-wide text-slate-500 sm:text-xs">{label}</p>
+      <p className="mt-1 break-words text-xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-2xl">{value}</p>
+      {hint ? <p className="mt-1 break-words text-xs text-slate-500">{hint}</p> : null}
     </Card>
   );
 }
